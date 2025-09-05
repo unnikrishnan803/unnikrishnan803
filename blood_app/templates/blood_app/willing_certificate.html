@@ -1,0 +1,71 @@
+{% extends 'blood_app/base.html' %}
+{% load static %}
+{% block title %}Blood Donation Willing Certificate - {{ user.name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white text-center">
+          <h3 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>Blood Donation Willing Certificate</h3>
+        </div>
+        <div class="card-body p-5">
+          <div class="text-center mb-4">
+            <img src="{% static 'img/favicon.svg' %}" alt="Blood Donation Logo" style="width: 80px; height: 80px;">
+            <h4 class="mt-3 text-danger">Blood Donation Management System</h4>
+          </div>
+
+          <div class="certificate-content text-center">
+            <h2 class="mb-4 text-primary">Certificate of Willingness</h2>
+
+            <p class="lead mb-4">This is to certify that</p>
+
+            <h3 class="text-danger mb-3">{{ user.name }}</h3>
+
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <p><strong>User ID:</strong> {{ user.user_id }}</p>
+                <p><strong>Blood Group:</strong> {{ user.blood_group }}</p>
+              </div>
+              <div class="col-md-6">
+                <p><strong>Age:</strong> {{ user.age }} years</p>
+                <p><strong>Phone:</strong> {{ user.phone }}</p>
+              </div>
+            </div>
+
+            <p class="mb-4">has voluntarily registered as a <strong>blood donor</strong> and is willing to donate blood to save lives.</p>
+
+            <p class="mb-4">The donor is committed to helping those in need and contributing to the noble cause of blood donation.</p>
+
+            <div class="row mt-5">
+              <div class="col-md-6">
+                <p><strong>Registration Date:</strong> {% now "M d, Y" %}</p>
+              </div>
+              <div class="col-md-6">
+                <p><strong>Valid Until:</strong> {% now "M d" %}, {% now "Y"|add:5 %}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-5">
+            <button onclick="window.print()" class="btn btn-primary">
+              <i class="bi bi-printer me-2"></i>Print Certificate
+            </button>
+            <a href="{% url 'user_profile' user.id %}" class="btn btn-outline-secondary ms-2">
+              <i class="bi bi-arrow-left me-2"></i>Back to Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  body * { visibility: hidden; }
+  .card { visibility: visible; position: absolute; left: 0; top: 0; width: 100%; }
+  .btn { display: none !important; }
+}
+</style>
+{% endblock %}

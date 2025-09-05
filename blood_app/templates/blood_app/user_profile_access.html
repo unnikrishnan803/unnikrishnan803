@@ -1,0 +1,48 @@
+{% extends 'blood_app/base.html' %}
+{% load static %}
+{% block title %}User Profile Access - Blood Donation{% endblock %}
+{% block content %}
+<section class="hero mb-5 fade-in">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="display-5 fw-bold text-danger mb-3 animate__animated animate__fadeInDown">Access Your Profile</h1>
+        <p class="fs-5 text-muted mb-4">Enter your User ID and Date of Birth to access your profile and download certificates.</p>
+      </div>
+      <div class="col-lg-5 text-center">
+        <img src="{% static 'img/hero-donate.svg' %}" class="hero-illustration animate__animated animate__zoomIn" alt="Access profile illustration">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-person-badge me-2 text-danger"></i>User Profile Access</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'user_profile_access' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="user_id" class="form-label">User ID</label>
+            <input type="text" class="form-control form-control-lg" id="user_id" name="user_id"
+                   placeholder="Enter your User ID (e.g., JOH1234)" required>
+            <div class="form-text">Your User ID was provided during registration</div>
+          </div>
+          <div class="mb-3">
+            <label for="dob" class="form-label">Date of Birth</label>
+            <input type="date" class="form-control form-control-lg" id="dob" name="dob" required>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-danger btn-lg">
+              <i class="bi bi-person-check me-2"></i>Access Profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
