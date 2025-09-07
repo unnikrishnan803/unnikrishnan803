@@ -7,15 +7,15 @@ from .models import User, BloodRequest, BloodDonation, BloodInventory, Emergency
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ['name', 'blood_group', 'city', 'district', 'taluk', 'age', 'gender', 'willing_to_donate', 'donation_count', 'photo_preview']
+    list_display = ['user_id', 'name', 'blood_group', 'city', 'district', 'taluk', 'age', 'gender', 'willing_to_donate', 'donation_count', 'photo_preview']
     list_filter = ['blood_group', 'district', 'taluk', 'gender', 'willing_to_donate', 'age']
-    search_fields = ['name', 'email', 'phone']
+    search_fields = ['user_id', 'name', 'email', 'phone']
     list_per_page = 25
     ordering = ['name']
-    
+
     fieldsets = (
         ('Personal Information', {
-            'fields': ('name', 'age', 'gender', 'photo')
+            'fields': ('user_id', 'name', 'age', 'gender', 'photo')
         }),
         ('Contact Information', {
             'fields': ('email', 'phone')
@@ -49,16 +49,20 @@ class UserAdmin(admin.ModelAdmin):
 
 @admin.register(BloodRequest)
 class BloodRequestAdmin(admin.ModelAdmin):
-    list_display = ['requester_name', 'blood_group', 'hospital_name', 'required_date', 'status', 'requester_contact']
+    list_display = ['requester_name', 'requester_id', 'blood_group', 'hospital_name', 'required_date', 'status', 'requester_contact']
     list_filter = ['blood_group', 'status', 'required_date', 'requester__district']
-    search_fields = ['requester__name', 'hospital_name']
+    search_fields = ['requester__name', 'requester__user_id', 'hospital_name']
     list_per_page = 25
     ordering = ['-required_date']
-    
+
     def requester_name(self, obj):
         return obj.requester.name
     requester_name.short_description = 'Requester'
-    
+
+    def requester_id(self, obj):
+        return obj.requester.user_id
+    requester_id.short_description = 'User ID'
+
     def requester_contact(self, obj):
         return f"{obj.requester.phone}"
     requester_contact.short_description = 'Contact'
@@ -71,16 +75,20 @@ class BloodRequestAdmin(admin.ModelAdmin):
 
 @admin.register(BloodDonation)
 class BloodDonationAdmin(admin.ModelAdmin):
-    list_display = ['donor_name', 'blood_group', 'donation_date', 'hospital_name', 'units_donated', 'donor_contact']
+    list_display = ['donor_name', 'donor_id', 'blood_group', 'donation_date', 'hospital_name', 'units_donated', 'donor_contact']
     list_filter = ['blood_group', 'donation_date', 'hospital_name', 'donor__district']
-    search_fields = ['donor__name', 'hospital_name']
+    search_fields = ['donor__name', 'donor__user_id', 'hospital_name']
     list_per_page = 25
     ordering = ['-donation_date']
-    
+
     def donor_name(self, obj):
         return obj.donor.name
     donor_name.short_description = 'Donor'
-    
+
+    def donor_id(self, obj):
+        return obj.donor.user_id
+    donor_id.short_description = 'User ID'
+
     def donor_contact(self, obj):
         return f"{obj.donor.phone}"
     donor_contact.short_description = 'Contact'
@@ -116,15 +124,19 @@ class BloodInventoryAdmin(admin.ModelAdmin):
 
 @admin.register(EmergencyContact)
 class EmergencyContactAdmin(admin.ModelAdmin):
-    list_display = ['user_name', 'name', 'relationship', 'phone', 'email']
+    list_display = ['user_name', 'user_id', 'name', 'relationship', 'phone', 'email']
     list_filter = ['relationship', 'user__district']
-    search_fields = ['user__name', 'name', 'phone']
+    search_fields = ['user__name', 'user__user_id', 'name', 'phone']
     list_per_page = 25
     ordering = ['user__name', 'name']
-    
+
     def user_name(self, obj):
         return obj.user.name
     user_name.short_description = 'User'
+
+    def user_id(self, obj):
+        return obj.user.user_id
+    user_id.short_description = 'User ID'
     
     class Media:
         css = {

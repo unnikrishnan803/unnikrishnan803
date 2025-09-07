@@ -1,96 +1,171 @@
 {% extends 'blood_app/base.html' %}
 {% load static %}
-{% block title %}Home - Blood Donation{% endblock %}
+{% block title %}Home - LifeFlow Blood Donation System{% endblock %}
 {% block content %}
-<section class="hero mb-5 fade-in">
-  <div class="container">
-    <div class="row align-items-center g-4">
-      <div class="col-lg-7">
-        <h1 class="display-5 fw-bold text-danger mb-3 animate__animated animate__fadeInDown">Donate blood, save lives</h1>
-        <p class="fs-5 text-muted mb-4">Register as a donor or recipient, find donors by blood group and city, and manage requests in one simple app.</p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="{% url 'register' %}" class="btn btn-danger btn-lg">
-            <i class="bi bi-person-plus me-2"></i>Register
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container-fluid px-4">
+    <div class="row align-items-center min-vh-75">
+      <div class="col-lg-6 hero-content">
+        <h1 class="display-4 fw-bold mb-4">
+          <span class="text-primary">Save Lives</span> Through Blood Donation
+        </h1>
+        <p class="lead mb-4">
+          Join our community of life-savers. Register as a donor, find compatible donors, and help those in need. Every donation makes a difference.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Become a Donor
           </a>
-          <a href="{% url 'donor_list' %}" class="btn btn-outline-danger btn-lg">
-            <i class="bi bi-search-heart me-2"></i>Find Donors
+          <a href="{% url 'donor_list' %}" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-search me-2"></i>
+            Find Donors
           </a>
-          <a href="{% url 'donation_list' %}" class="btn btn-outline-success btn-lg">
-            <i class="bi bi-droplet-fill me-2"></i>View Donations
-          </a>
-          <a href="{% url 'blood_inventory' %}" class="btn btn-outline-warning btn-lg">
-            <i class="bi bi-boxes me-2"></i>Blood Inventory
-          </a>
-          <a href="{% url 'statistics' %}" class="btn btn-outline-info btn-lg">
-            <i class="bi bi-graph-up me-2"></i>Statistics
-          </a>
-          <a href="{% url 'user_profile_access' %}" class="btn btn-primary btn-lg">
-            <i class="bi bi-person-badge me-2"></i>Access Profile
+          <a href="{% url 'user_profile_access' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-person-badge me-2"></i>
+            Access Profile
           </a>
         </div>
+
+        <div class="row g-4 mt-4">
+          <div class="col-md-4">
+            <div class="d-flex align-items-center">
+              <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                <i class="bi bi-shield-check text-primary fs-4"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-semibold">Secure & Safe</h6>
+                <small class="text-muted">Verified donors only</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center">
+              <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                <i class="bi bi-clock text-success fs-4"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-semibold">24/7 Available</h6>
+                <small class="text-muted">Emergency support</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="d-flex align-items-center">
+              <div class="bg-warning bg-opacity-10 p-3 rounded-circle me-3">
+                <i class="bi bi-geo-alt text-warning fs-4"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-semibold">Location Based</h6>
+                <small class="text-muted">Find nearby donors</small>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="col-lg-5 text-center">
-        <img src="{% static 'img/hero-donate.svg' %}" class="hero-illustration animate__animated animate__zoomIn" alt="Donate blood illustration">
+
+      <div class="col-lg-6 text-center">
+        <div class="hero-illustration">
+          <i class="bi bi-droplet-fill text-danger" style="font-size: 8rem;"></i>
+        </div>
       </div>
     </div>
   </div>
-  </section>
+</section>
 
 
-<!-- Dashboard Stats -->
-<div class="row g-4 mb-5">
-  <div class="col-md-3">
-    <div class="card bg-primary text-white text-center fade-in">
-      <div class="card-body">
-        <i class="bi bi-people-fill" style="font-size: 2rem;"></i>
-        <h3 class="mt-2">{{ total_donors|default:"0" }}</h3>
-        <p class="mb-0">Total Donors</p>
+<!-- Statistics Section -->
+<section class="py-5 bg-light">
+  <div class="container-fluid px-4">
+    <div class="row mb-4">
+      <div class="col-12 text-center">
+        <h2 class="mb-3">Our Impact</h2>
+        <p class="text-muted">Real numbers that show our community's life-saving impact</p>
       </div>
     </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card bg-success text-white text-center fade-in" style="animation-delay: .1s;">
-      <div class="card-body">
-        <i class="bi bi-heart-pulse-fill" style="font-size: 2rem;"></i>
-        <h3 class="mt-2">{{ total_donations|default:"0" }}</h3>
-        <p class="mb-0">Total Donations</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card bg-warning text-dark text-center fade-in" style="animation-delay: .2s;">
-      <div class="card-body">
-        <i class="bi bi-file-earmark-text-fill" style="font-size: 2rem;"></i>
-        <h3 class="mt-2">{{ total_requests|default:"0" }}</h3>
-        <p class="mb-0">Blood Requests</p>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-3">
-    <div class="card bg-danger text-white text-center fade-in" style="animation-delay: .3s;">
-      <div class="card-body">
-        <i class="bi bi-exclamation-triangle-fill" style="font-size: 2rem;"></i>
-        <h3 class="mt-2">{{ critical_blood_groups|length|default:"0" }}</h3>
-        <p class="mb-0">Critical Levels</p>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- Blood Inventory Status -->
+    <div class="row g-4">
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card">
+          <div class="text-center">
+            <i class="bi bi-people-fill fs-1 mb-3 text-white"></i>
+            <div class="stat-number">{{ total_donors|default:"0" }}</div>
+            <div class="stat-label">Registered Donors</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card success">
+          <div class="text-center">
+            <i class="bi bi-droplet-fill fs-1 mb-3 text-danger"></i>
+            <div class="stat-number">{{ total_donations|default:"0" }}</div>
+            <div class="stat-label">Total Donations</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card warning">
+          <div class="text-center">
+            <i class="bi bi-clipboard-data fs-1 mb-3 text-white"></i>
+            <div class="stat-number">{{ total_requests|default:"0" }}</div>
+            <div class="stat-label">Active Requests</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 col-sm-6">
+        <div class="stats-card danger">
+          <div class="text-center">
+            <i class="bi bi-exclamation-triangle-fill fs-1 mb-3 text-white"></i>
+            <div class="stat-number">{{ critical_blood_groups|length|default:"0" }}</div>
+            <div class="stat-label">Critical Levels</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Blood Inventory Section -->
 {% if inventory %}
-<div class="row g-4 mb-5">
-  <div class="col-12">
-    <h3 class="mb-3"><i class="bi bi-boxes me-2 text-danger"></i>Blood Inventory Status</h3>
-    <div class="row g-2">
+<section class="py-5">
+  <div class="container-fluid px-4">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h2 class="text-center mb-4">
+          <i class="bi bi-droplet-fill text-danger me-3"></i>
+          Blood Inventory Status
+        </h2>
+      </div>
+    </div>
+
+    <div class="row g-3 justify-content-center">
       {% for inv in inventory %}
-      <div class="col-md-2 col-sm-4 col-6">
-        <div class="card border-{{ inv.get_status_color }} text-center">
-          <div class="card-body p-2">
-            <h6 class="mb-1">{{ inv.blood_group }}</h6>
-            <span class="badge bg-{{ inv.get_status_color }}">{{ inv.available_units }} units</span>
+      <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+        <div class="card text-center h-100 border-0 shadow-sm {% if inv.is_critical %}border-danger{% endif %}">
+          <div class="card-body p-3">
+            <div class="bg-{% if inv.is_critical %}danger{% elif inv.available_units == 0 %}secondary{% else %}primary{% endif %} bg-opacity-10 rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+              <span class="fw-bold text-{% if inv.is_critical %}danger{% elif inv.available_units == 0 %}secondary{% else %}primary{% endif %}">{{ inv.blood_group }}</span>
+            </div>
+            <h6 class="card-title mb-2">{{ inv.blood_group }}</h6>
+            <div class="mb-2">
+              <span class="badge bg-{% if inv.is_critical %}danger{% elif inv.available_units == 0 %}secondary{% else %}success{% endif %} fs-6">
+                {{ inv.available_units }} units
+              </span>
+            </div>
             {% if inv.is_critical %}
-              <small class="d-block text-danger">Critical!</small>
+              <small class="text-danger fw-semibold">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>Critical Level
+              </small>
+            {% elif inv.available_units == 0 %}
+              <small class="text-muted">Out of Stock</small>
+            {% else %}
+              <small class="text-success">Available</small>
             {% endif %}
           </div>
         </div>
@@ -98,61 +173,192 @@
       {% endfor %}
     </div>
   </div>
-</div>
+</section>
 {% endif %}
 
-<!-- Recent Donations -->
+<!-- Recent Donations Section -->
 {% if recent_donations %}
-<div class="row g-4 mb-5">
-  <div class="col-12">
-    <h3 class="mb-3"><i class="bi bi-clock-history me-2 text-success"></i>Recent Donations</h3>
-    <div class="table-responsive">
-      <table class="table table-sm">
-        <thead>
-          <tr>
-            <th>Donor</th>
-            <th>Blood Group</th>
-            <th>Hospital</th>
-            <th>Date</th>
-            <th>Units</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for donation in recent_donations %}
-          <tr>
-            <td>{{ donation.donor.name }}</td>
-            <td><span class="badge text-bg-danger">{{ donation.blood_group }}</span></td>
-            <td>{{ donation.hospital_name }}</td>
-            <td>{{ donation.donation_date|date:"M d, Y" }}</td>
-            <td>{{ donation.units_donated }} unit(s)</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+<section class="py-5 bg-light">
+  <div class="container-fluid px-4">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h2 class="text-center mb-4">
+          <i class="bi bi-clock-history text-success me-3"></i>
+          Recent Donations
+        </h2>
+      </div>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-10">
+        <div class="card border-0 shadow">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="border-0 fw-semibold">Donor Name</th>
+                  <th class="border-0 fw-semibold">Blood Group</th>
+                  <th class="border-0 fw-semibold">Hospital</th>
+                  <th class="border-0 fw-semibold">Date</th>
+                  <th class="border-0 fw-semibold">Units</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for donation in recent_donations %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                        <i class="bi bi-person-fill text-primary"></i>
+                      </div>
+                      <span class="fw-medium">{{ donation.donor.name }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge bg-danger">{{ donation.blood_group }}</span>
+                  </td>
+                  <td class="text-muted">{{ donation.hospital_name }}</td>
+                  <td class="text-muted">{{ donation.donation_date|date:"M d, Y" }}</td>
+                  <td>
+                    <span class="badge bg-success">{{ donation.units_donated }} unit{{ donation.units_donated|pluralize }}</span>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>
 {% endif %}
 
-<div class="row g-4">
-  <div class="col-md-4">
-    <div class="card shadow-sm h-100 fade-in">
-      <div class="card-body">
-        <h5 class="card-title"><i class="bi bi-droplet text-danger me-2"></i>Find Compatible Donors</h5>
-        <p class="card-text text-muted">Search by blood group and city to quickly find willing donors near you.</p>
+<!-- Features Section -->
+<section class="py-5">
+  <div class="container-fluid px-4">
+    <div class="row mb-5">
+      <div class="col-12 text-center">
+        <h2 class="mb-3">Why Choose LifeFlow?</h2>
+        <p class="text-muted lead">Join thousands of donors making a difference in their communities</p>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="card h-100">
+          <div class="card-body text-center p-4">
+            <div class="bg-primary bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+              <i class="bi bi-search text-primary fs-1"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-3">Smart Donor Matching</h5>
+            <p class="card-text">
+              Advanced algorithms help you find compatible donors quickly based on blood type, location, and availability.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card h-100">
+          <div class="card-body text-center p-4">
+            <div class="bg-success bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+              <i class="bi bi-shield-check text-success fs-1"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-3">Verified & Secure</h5>
+            <p class="card-text">
+              All donors are verified and their information is kept secure. Your privacy and safety are our top priorities.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card h-100">
+          <div class="card-body text-center p-4">
+            <div class="bg-warning bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+              <i class="bi bi-clock text-warning fs-1"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-3">24/7 Emergency Support</h5>
+            <p class="card-text">
+              Round-the-clock support for emergency blood requirements. Connect with donors instantly when time matters most.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card h-100">
+          <div class="card-body text-center p-4">
+            <div class="bg-info bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+              <i class="bi bi-hospital text-info fs-1"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-3">Hospital Integration</h5>
+            <p class="card-text">
+              Seamless integration with hospitals and medical facilities for efficient blood management and distribution.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card h-100">
+          <div class="card-body text-center p-4">
+            <div class="bg-danger bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+              <i class="bi bi-graph-up text-danger fs-1"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-3">Real-time Analytics</h5>
+            <p class="card-text">
+              Track donation trends, inventory levels, and community impact with comprehensive analytics and reporting.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card h-100">
+          <div class="card-body text-center p-4">
+            <div class="bg-secondary bg-opacity-10 rounded-circle p-4 d-inline-block mb-4">
+              <i class="bi bi-people text-secondary fs-1"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-3">Community Driven</h5>
+            <p class="card-text">
+              Built by the community, for the community. Join a network of life-savers making a real difference every day.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="card shadow-sm h-100 fade-in" style="animation-delay: .1s;">
-      <div class="card-body">
-        <h5 class="card-title"><i class="bi bi-hospital text-danger me-2"></i>Hospital Dashboard</h5>
-        <p class="card-text text-muted">Review requests, view contacts, and update statuses securely after login.</p>
+</section>
+
+<!-- Call to Action Section -->
+<section class="py-5 bg-danger bg-opacity-10">
+  <div class="container-fluid px-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <h2 class="mb-4">Ready to Make a Difference?</h2>
+        <p class="lead text-muted mb-4">
+          Join our community of donors and help save lives. Every donation counts, and your contribution can make all the difference.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a href="{% url 'register' %}" class="btn btn-danger btn-lg">
+            <i class="bi bi-person-plus-fill me-2"></i>
+            Register as Donor
+          </a>
+          <a href="{% url 'request_list' %}" class="btn btn-outline-danger btn-lg">
+            <i class="bi bi-clipboard-data me-2"></i>
+            View Blood Requests
+          </a>
+          <a href="{% url 'blood_inventory' %}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-boxes me-2"></i>
+            Check Inventory
+          </a>
+        </div>
       </div>
     </div>
   </div>
-  
-</div>
+</section>
 {% endblock %}
 
 

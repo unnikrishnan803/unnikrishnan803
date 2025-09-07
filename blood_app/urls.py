@@ -24,7 +24,14 @@ urlpatterns = [
     path('user/<int:user_id>/emergency-contacts/', views.add_emergency_contacts, name='add_emergency_contacts'),
     path('user/<int:user_id>/profile/', views.user_profile, name='user_profile'),
     path('statistics/', views.statistics, name='statistics'),
+    path('certificate/lookup/', views.certificate_lookup, name='certificate_lookup'),
     path('get-taluks/', views.get_taluks, name='get_taluks'),
+
+    # Hospital-specific pages
+    path('hospital/record-donation/', views.hospital_record_donation, name='hospital_record_donation'),
+    path('hospital/inventory/', views.hospital_inventory, name='hospital_inventory'),
+    path('hospital/donations/', views.hospital_donations, name='hospital_donations'),
+    path('hospital/find-donors/', views.hospital_find_donors, name='hospital_find_donors'),
 ]
 
 

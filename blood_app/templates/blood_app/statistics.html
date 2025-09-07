@@ -1,45 +1,108 @@
 {% extends 'blood_app/base.html' %}
+{% load static %}
 {% block title %}Statistics - Blood Donation{% endblock %}
 {% block content %}
-<h2 class="mb-4"><i class="bi bi-graph-up me-2 text-danger"></i>Blood Donation Statistics</h2>
 
+<!-- Page Header -->
+<div class="row mb-5">
+  <div class="col-12">
+    <div class="text-center">
+      <h1 class="display-5 fw-bold text-primary mb-3">
+        <i class="bi bi-graph-up me-3"></i>
+        Analytics Dashboard
+      </h1>
+      <p class="lead text-muted mb-0">
+        Comprehensive insights into blood donation trends and community impact
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Key Metrics Overview -->
+<div class="row g-4 mb-5">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+      <div class="card-body p-4">
+        <h3 class="h4 mb-4 text-center fw-semibold">Key Performance Indicators</h3>
+        <div class="row g-4">
+          <div class="col-md-3 col-sm-6">
+            <div class="text-center">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-people-fill fs-2 text-primary"></i>
+              </div>
+              <h2 class="h1 mb-1 fw-bold text-primary">{{ total_donors|default:"0" }}</h2>
+              <p class="text-muted mb-0 fw-medium">Total Donors</p>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="text-center">
+              <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-heart-pulse-fill fs-2 text-success"></i>
+              </div>
+              <h2 class="h1 mb-1 fw-bold text-success">{{ total_donations|default:"0" }}</h2>
+              <p class="text-muted mb-0 fw-medium">Total Donations</p>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="text-center">
+              <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-clipboard-data-fill fs-2 text-warning"></i>
+              </div>
+              <h2 class="h1 mb-1 fw-bold text-warning">{{ total_requests|default:"0" }}</h2>
+              <p class="text-muted mb-0 fw-medium">Blood Requests</p>
+            </div>
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <div class="text-center">
+              <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-exclamation-triangle-fill fs-2 text-danger"></i>
+              </div>
+              <h2 class="h1 mb-1 fw-bold text-danger">{{ critical_blood_groups|length|default:"0" }}</h2>
+              <p class="text-muted mb-0 fw-medium">Critical Levels</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Analytics -->
 <div class="row g-4">
   <!-- Blood Group Distribution -->
   <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-header bg-primary text-white">
-        <h5 class="mb-0"><i class="bi bi-pie-chart me-2"></i>Blood Group Distribution</h5>
+    <div class="card border-0 shadow-lg h-100" style="border-radius: 15px; overflow: hidden;">
+      <div class="card-header bg-gradient-primary text-white border-0 py-4">
+        <div>
+          <h5 class="mb-0 fw-bold">Blood Group Distribution</h5>
+          <small class="opacity-75">Donor demographics by blood type</small>
+        </div>
       </div>
-      <div class="card-body">
+      <div class="card-body p-4">
         {% if blood_group_stats %}
-          <div class="table-responsive">
-            <table class="table table-sm">
-              <thead>
-                <tr>
-                  <th>Blood Group</th>
-                  <th>Donors</th>
-                  <th>Percentage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for stat in blood_group_stats %}
-                <tr>
-                  <td><span class="badge text-bg-danger">{{ stat.blood_group }}</span></td>
-                  <td>{{ stat.count }}</td>
-                  <td>
-                    <div class="progress" style="height: 20px;">
-                      <div class="progress-bar bg-danger" style="width: {{ stat.count|floatformat:1 }}%">
-                        {{ stat.count|floatformat:1 }}%
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+          <div class="row g-3">
+            {% for stat in blood_group_stats %}
+            <div class="col-12">
+              <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3">
+                <div class="d-flex align-items-center">
+                  <div class="badge bg-danger fs-6 px-3 py-2 me-3 fw-semibold">{{ stat.blood_group }}</div>
+                  <span class="fw-medium text-dark">{{ stat.count }} donors</span>
+                </div>
+                <div class="text-end">
+                  <div class="progress mb-1" style="height: 8px; width: 100px;">
+                    <div class="progress-bar bg-danger" style="width: {{ stat.count|floatformat:1 }}%"></div>
+                  </div>
+                  <small class="text-muted fw-medium">{{ stat.count|floatformat:1 }}%</small>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
           </div>
         {% else %}
-          <p class="text-muted text-center py-3">No data available</p>
+          <div class="text-center py-5">
+            <i class="bi bi-bar-chart-line text-muted fs-1 mb-3"></i>
+            <p class="text-muted mb-0">No data available yet</p>
+          </div>
         {% endif %}
       </div>
     </div>
@@ -47,34 +110,39 @@
 
   <!-- Donation Statistics -->
   <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-header bg-success text-white">
-        <h5 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>Donation Statistics</h5>
+    <div class="card border-0 shadow-lg h-100" style="border-radius: 15px; overflow: hidden;">
+      <div class="card-header bg-gradient-success text-white border-0 py-4">
+        <div>
+          <h5 class="mb-0 fw-bold">Donation Statistics</h5>
+          <small class="opacity-75">Units donated by blood type</small>
+        </div>
       </div>
-      <div class="card-body">
+      <div class="card-body p-4">
         {% if donation_stats %}
-          <div class="table-responsive">
-            <table class="table table-sm">
-              <thead>
-                <tr>
-                  <th>Blood Group</th>
-                  <th>Total Donations</th>
-                  <th>Total Units</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for stat in donation_stats %}
-                <tr>
-                  <td><span class="badge text-bg-danger">{{ stat.blood_group }}</span></td>
-                  <td>{{ stat.total_donations }}</td>
-                  <td>{{ stat.total_units }}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+          <div class="row g-3">
+            {% for stat in donation_stats %}
+            <div class="col-12">
+              <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3">
+                <div class="d-flex align-items-center">
+                  <div class="badge bg-danger fs-6 px-3 py-2 me-3 fw-semibold">{{ stat.blood_group }}</div>
+                  <div>
+                    <div class="fw-medium text-dark">{{ stat.total_donations }} donations</div>
+                    <small class="text-muted">{{ stat.total_units }} units</small>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="fs-4 fw-bold text-success">{{ stat.total_units }}</div>
+                  <small class="text-muted">units</small>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
           </div>
         {% else %}
-          <p class="text-muted text-center py-3">No donation data available</p>
+          <div class="text-center py-5">
+            <i class="bi bi-droplet text-muted fs-1 mb-3"></i>
+            <p class="text-muted mb-0">No donation data available yet</p>
+          </div>
         {% endif %}
       </div>
     </div>
@@ -82,20 +150,27 @@
 
   <!-- Monthly Trends -->
   <div class="col-12">
-    <div class="card shadow-sm">
-      <div class="card-header bg-info text-white">
-        <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Monthly Donation Trends</h5>
+    <div class="card border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+      <div class="card-header bg-gradient-info text-white border-0 py-4">
+        <div class="d-flex align-items-center">
+          <div class="bg-white bg-opacity-20 rounded-circle p-2 me-3">
+            <i class="bi bi-calendar-event-fill fs-4"></i>
+          </div>
+          <div>
+            <h5 class="mb-0 fw-bold">Monthly Donation Trends</h5>
+            <small class="opacity-75">Donation activity throughout the year</small>
+          </div>
+        </div>
       </div>
-      <div class="card-body">
-        <div class="row">
+      <div class="card-body p-4">
+        <div class="row g-3">
           {% for month_data in monthly_donations %}
-          <div class="col-md-2 col-sm-4 col-6 mb-3">
-            <div class="card border-info {% if month_data.count == 0 %}bg-light{% endif %}">
-              <div class="card-body text-center">
-                <h6 class="card-title">{{ month_data.month_name }}</h6>
-                <span class="badge {% if month_data.count == 0 %}bg-secondary{% else %}bg-info{% endif %}">
-                  {{ month_data.count }}
-                </span>
+          <div class="col-md-2 col-sm-4 col-6">
+            <div class="card border-0 h-100 {% if month_data.count == 0 %}bg-light border{% else %}bg-gradient-info text-white{% endif %}" style="border-radius: 12px;">
+              <div class="card-body text-center p-3">
+                <h6 class="card-title mb-2 fw-semibold">{{ month_data.month_name }}</h6>
+                <div class="fs-3 fw-bold mb-1">{{ month_data.count }}</div>
+                <small class="{% if month_data.count == 0 %}text-muted{% else %}text-white-50{% endif %}">donations</small>
               </div>
             </div>
           </div>
@@ -105,46 +180,5 @@
     </div>
   </div>
 
-  <!-- Quick Stats -->
-  <div class="col-12">
-    <div class="row g-3">
-      <div class="col-md-3">
-        <div class="card bg-primary text-white">
-          <div class="card-body text-center">
-            <i class="bi bi-people-fill" style="font-size: 2rem;"></i>
-            <h4 class="mt-2">{{ total_donors|default:"0" }}</h4>
-            <p class="mb-0">Total Donors</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="card bg-success text-white">
-          <div class="card-body text-center">
-            <i class="bi bi-heart-pulse-fill" style="font-size: 2rem;"></i>
-            <h4 class="mt-2">{{ total_donations|default:"0" }}</h4>
-            <p class="mb-0">Total Donations</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="card bg-warning text-dark">
-          <div class="card-body text-center">
-            <i class="bi bi-file-earmark-text-fill" style="font-size: 2rem;"></i>
-            <h4 class="mt-2">{{ total_requests|default:"0" }}</h4>
-            <p class="mb-0">Blood Requests</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="card bg-danger text-white">
-          <div class="card-body text-center">
-            <i class="bi bi-exclamation-triangle-fill" style="font-size: 2rem;"></i>
-            <h4 class="mt-2">{{ critical_blood_groups|length|default:"0" }}</h4>
-            <p class="mb-0">Critical Levels</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </div>
 {% endblock %}

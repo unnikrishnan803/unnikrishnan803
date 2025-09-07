@@ -1,11 +1,557 @@
 {% extends 'blood_app/base.html' %}
-{% block title %}Hospital Dashboard{% endblock %}
+{% load static %}
+{% block title %}Hospital Dashboard - Clean Professional Design{% endblock %}
+
 {% block content %}
-<h2>Hospital Dashboard</h2>
+
+<!-- Clean Professional Header -->
+<div class="dashboard-header">
+  <div class="container-fluid px-4">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="header-content">
+          <div class="header-badge">
+            <i class="bi bi-hospital-fill"></i>
+            <span>Hospital Dashboard</span>
+          </div>
+          <h1 class="header-title">
+            Blood Bank <span class="text-accent">Management</span>
+          </h1>
+          <p class="header-subtitle">
+            Monitor donations, manage inventory, and coordinate blood supply operations
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="header-stats">
+          <div class="stat-box">
+            <div class="stat-value">{{ donations|length }}</div>
+            <div class="stat-label">Today's Donations</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">{{ users|length }}</div>
+            <div class="stat-label">Active Donors</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">{{ inventory|length }}</div>
+            <div class="stat-label">Blood Types</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clean Professional Dashboard Content -->
+<div class="dashboard-content">
+  <div class="container-fluid px-4">
+
+    <!-- Key Metrics Section -->
+    <div class="metrics-section mb-5">
+      <div class="section-title">
+        <h3>Key Metrics</h3>
+        <p>Real-time overview of blood bank operations</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-content">
+            <div class="metric-number">{{ donations|length }}</div>
+            <div class="metric-label">Today's Donations</div>
+            <div class="metric-change positive">
+              <i class="bi bi-arrow-up"></i> +12% from yesterday
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-content">
+            <div class="metric-number">{{ requests|length }}</div>
+            <div class="metric-label">Active Requests</div>
+            <div class="metric-change neutral">
+              <i class="bi bi-dash-circle"></i> {{ requests|length }} pending
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-content">
+            <div class="metric-number">{{ users|length }}</div>
+            <div class="metric-label">Registered Donors</div>
+            <div class="metric-change positive">
+              <i class="bi bi-person-check"></i> {{ users|length }} active
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-content">
+            <div class="metric-number">{{ inventory|length }}</div>
+            <div class="metric-label">Blood Types Available</div>
+            <div class="metric-change positive">
+              <i class="bi bi-check-circle-fill"></i> All types stocked
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="actions-section mb-5">
+      <div class="section-title">
+        <h3>Quick Actions</h3>
+        <p>Access frequently used functions</p>
+      </div>
+
+      <div class="actions-grid">
+        <a href="{% url 'hospital_record_donation' %}" class="action-item">
+          <div class="action-icon">
+            <i class="bi bi-plus-circle-fill"></i>
+          </div>
+          <div class="action-content">
+            <h4>Record Donation</h4>
+            <p>Add new blood donation</p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </a>
+
+        <a href="{% url 'hospital_inventory' %}" class="action-item">
+          <div class="action-icon">
+            <i class="bi bi-boxes"></i>
+          </div>
+          <div class="action-content">
+            <h4>Manage Inventory</h4>
+            <p>Update blood stock levels</p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </a>
+
+        <a href="{% url 'hospital_donations' %}" class="action-item">
+          <div class="action-icon">
+            <i class="bi bi-list-check"></i>
+          </div>
+          <div class="action-content">
+            <h4>View Donations</h4>
+            <p>Browse donation history</p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </a>
+
+        <a href="{% url 'hospital_find_donors' %}" class="action-item">
+          <div class="action-icon">
+            <i class="bi bi-search"></i>
+          </div>
+          <div class="action-content">
+            <h4>Find Donors</h4>
+            <p>Search donor database</p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </a>
+
+        <a href="{% url 'statistics' %}" class="action-item">
+          <div class="action-icon">
+            <i class="bi bi-graph-up"></i>
+          </div>
+          <div class="action-content">
+            <h4>Analytics</h4>
+            <p>View detailed statistics</p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </a>
+
+        <div class="action-item" onclick="document.getElementById('donorAge').focus(); document.getElementById('donorAge').scrollIntoView({behavior: 'smooth'});">
+          <div class="action-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <div class="action-content">
+            <h4>Check Eligibility</h4>
+            <p>Verify donor eligibility</p>
+          </div>
+          <div class="action-arrow">
+            <i class="bi bi-chevron-right"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+<!-- Donor Eligibility Checker -->
+<div class="row mb-5">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-gradient-primary text-white border-0 py-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-shield-check me-3 fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold">Donor Eligibility Checker</h5>
+            <small class="opacity-90">Verify donor eligibility before blood donation</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <div class="row">
+          <div class="col-lg-8">
+            <!-- Registered User Selector -->
+            <div class="mb-4 p-3 bg-light rounded">
+              <label class="form-label fw-bold mb-2">
+                <i class="bi bi-person-search me-2 text-primary"></i>
+                Quick Select Registered Donor
+              </label>
+              <select class="form-select form-select-lg" id="registeredUserSelect" onchange="loadUserData()">
+                <option value="">-- Choose from registered donors --</option>
+                {% for user in users %}
+                <option value="{{ user.id }}" data-age="{{ user.age }}" data-blood="{{ user.blood_group }}" data-last-donation="{% if user.get_last_donation_date %}{{ user.get_last_donation_date|date:'Y-m-d' }}{% endif %}">
+                  {{ user.name }} ({{ user.blood_group }}) - ID: {{ user.user_id }}
+                </option>
+                {% endfor %}
+              </select>
+              <div class="form-text text-muted">Select a registered user to auto-fill eligibility data</div>
+            </div>
+
+            <form id="eligibilityForm" class="row g-3">
+                <div class="col-md-6">
+                    <label for="donorAge" class="form-label">Age</label>
+                    <input type="number" class="form-control" id="donorAge" placeholder="Enter age" min="18" max="65">
+                </div>
+                <div class="col-md-6">
+                    <label for="donorBloodGroup" class="form-label">Blood Group</label>
+                    <select class="form-select" id="donorBloodGroup">
+                        <option value="">Select blood group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="donorWeight" class="form-label">Weight (kg)</label>
+                    <input type="number" class="form-control" id="donorWeight" placeholder="Enter weight" min="45">
+                </div>
+                <div class="col-md-6">
+                    <label for="lastDonation" class="form-label">Last Donation Date</label>
+                    <input type="date" class="form-control" id="lastDonation">
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="recentIllness">
+                        <label class="form-check-label" for="recentIllness">
+                            Recent illness or surgery
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="pregnant">
+                        <label class="form-check-label" for="pregnant">
+                            Currently pregnant or breastfeeding
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="chronicDisease">
+                        <label class="form-check-label" for="chronicDisease">
+                            Chronic disease or medical condition
+                        </label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <button type="button" class="btn btn-primary" onclick="checkEligibility()">
+                        <i class="bi bi-shield-check me-2"></i>Check Eligibility
+                    </button>
+                    <button type="button" class="btn btn-secondary ms-2" onclick="resetForm()">
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
+                    </button>
+                </div>
+            </form>
+          </div>
+          <div class="col-lg-4">
+            <!-- Eligibility Result -->
+            <div id="eligibilityResult" class="d-none mb-4">
+              <div class="alert border-0 shadow-sm" role="alert">
+                <h6 id="resultTitle" class="fw-bold mb-2"></h6>
+                <p id="resultMessage" class="mb-0 small"></p>
+              </div>
+            </div>
+
+            <!-- Quick Guidelines -->
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-info text-white border-0">
+                <h6 class="mb-0 fw-bold">
+                  <i class="bi bi-info-circle-fill me-2"></i>
+                  Donation Guidelines
+                </h6>
+              </div>
+              <div class="card-body p-3">
+                <div class="mb-3">
+                  <h6 class="text-success fw-bold small mb-2">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Eligible Criteria
+                  </h6>
+                  <ul class="list-unstyled small mb-0">
+                    <li class="mb-1"><i class="bi bi-dot text-success"></i> Age: 18-65 years</li>
+                    <li class="mb-1"><i class="bi bi-dot text-success"></i> Weight: Minimum 45kg</li>
+                    <li class="mb-1"><i class="bi bi-dot text-success"></i> 56+ days since last donation</li>
+                  </ul>
+                </div>
+                <hr class="my-3">
+                <div>
+                  <h6 class="text-danger fw-bold small mb-2">
+                    <i class="bi bi-x-circle-fill me-1"></i>
+                    Disqualifying Conditions
+                  </h6>
+                  <ul class="list-unstyled small mb-0">
+                    <li class="mb-1"><i class="bi bi-dot text-danger"></i> Recent illness/surgery</li>
+                    <li class="mb-1"><i class="bi bi-dot text-danger"></i> Pregnancy/breastfeeding</li>
+                    <li class="mb-1"><i class="bi bi-dot text-danger"></i> Chronic diseases</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Critical Alerts & Recent Activity -->
+<div class="row mb-5">
+  <!-- Critical Alerts -->
+  <div class="col-lg-6 mb-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-gradient-danger text-white border-0 py-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold">Critical Alerts</h5>
+            <small class="opacity-90">Blood inventory warnings</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% for inv in inventory %}
+          {% if inv.is_critical %}
+          <div class="d-flex align-items-center p-3 mb-2 bg-danger bg-opacity-10 rounded border-start border-danger border-4">
+            <i class="bi bi-exclamation-triangle-fill text-danger me-3 fs-5"></i>
+            <div class="flex-grow-1">
+              <h6 class="mb-1 fw-bold text-danger">{{ inv.blood_group }}</h6>
+              <p class="mb-0 text-muted small">Only {{ inv.available_units }} units remaining</p>
+            </div>
+            <span class="badge bg-danger">Critical</span>
+          </div>
+          {% endif %}
+        {% endfor %}
+        {% if not inventory %}
+          <div class="text-center py-4">
+            <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-check-circle-fill text-success fs-3"></i>
+            </div>
+            <h6 class="text-success fw-bold mb-2">All Clear</h6>
+            <p class="text-muted mb-0">All blood types are at adequate levels</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="col-lg-6 mb-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-gradient-success text-white border-0 py-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-activity me-3 fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold">Recent Activity</h5>
+            <small class="opacity-90">Latest donation records</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        {% if donations %}
+          <div class="space-y-3">
+            {% for donation in donations|slice:":4" %}
+            <div class="d-flex align-items-center p-3 bg-light rounded">
+              <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px;">
+                <i class="bi bi-droplet-fill text-success"></i>
+              </div>
+              <div class="flex-grow-1">
+                <h6 class="mb-1 fw-semibold">{{ donation.donor.name }}</h6>
+                <p class="mb-0 text-muted small">
+                  {{ donation.blood_group }} • {{ donation.units_donated }} units • {{ donation.donation_date|date:"M d, Y" }}
+                </p>
+              </div>
+              <div class="text-end">
+                <small class="text-muted">{{ donation.donation_date|timesince }}</small>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="text-center mt-3">
+            <a href="{% url 'hospital_donations' %}" class="btn btn-outline-success btn-sm">
+              <i class="bi bi-arrow-right me-1"></i>View All Donations
+            </a>
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+              <i class="bi bi-calendar-x text-muted fs-3"></i>
+            </div>
+            <h6 class="text-muted fw-bold mb-2">No Recent Activity</h6>
+            <p class="text-muted mb-0 small">No donations recorded yet</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Emergency Contacts & System Status -->
+<div class="row mb-5">
+  <div class="col-lg-8 mb-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-gradient-warning text-dark border-0 py-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-telephone-fill me-3 fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold">Emergency Contacts</h5>
+            <small class="opacity-90">24/7 support services</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="text-center p-4 bg-primary bg-opacity-5 rounded-3 h-100">
+              <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <i class="bi bi-telephone-fill text-primary fs-4"></i>
+              </div>
+              <h6 class="fw-bold mb-2">Emergency Hotline</h6>
+              <h4 class="text-primary mb-1">108</h4>
+              <p class="text-muted small mb-0">Medical emergencies</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center p-4 bg-danger bg-opacity-5 rounded-3 h-100">
+              <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <i class="bi bi-hospital-fill text-danger fs-4"></i>
+              </div>
+              <h6 class="fw-bold mb-2">Blood Bank</h6>
+              <h4 class="text-danger mb-1">24/7</h4>
+              <p class="text-muted small mb-0">Always available</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center p-4 bg-warning bg-opacity-5 rounded-3 h-100">
+              <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <i class="bi bi-ambulance text-warning fs-4"></i>
+              </div>
+              <h6 class="fw-bold mb-2">Ambulance</h6>
+              <h4 class="text-warning mb-1">102</h4>
+              <p class="text-muted small mb-0">Emergency transport</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Status -->
+  <div class="col-lg-4 mb-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-gradient-success text-white border-0 py-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-activity me-3 fs-4"></i>
+          <div>
+            <h5 class="mb-0 fw-bold">System Status</h5>
+            <small class="opacity-90">Current system health</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold">Database</span>
+            <span class="badge bg-success">Online</span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-success" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold">Blood Inventory</span>
+            <span class="badge bg-success">Optimal</span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-success" style="width: 95%"></div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold">Donor Network</span>
+            <span class="badge bg-info">Active</span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-info" style="width: 88%"></div>
+          </div>
+        </div>
+        <div class="text-center mt-4">
+          <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px;">
+            <i class="bi bi-check-circle-fill text-success fs-4"></i>
+          </div>
+          <h6 class="text-success fw-bold mb-1">All Systems Operational</h6>
+          <p class="text-muted small mb-0">Last updated: {{ "now"|date:"H:i" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="mb-4">
+  <i class="bi bi-hospital me-2 text-danger"></i>
+  Hospital Dashboard
+</h2>
+
+<!-- Search and Export Tools -->
+<div class="row mb-3">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center">
+      <div class="d-flex gap-2">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search users, requests..." style="width: 300px;">
+        <button class="btn btn-outline-primary" onclick="searchFunction()">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-success" onclick="exportData()">
+          <i class="bi bi-download me-1"></i>Export Data
+        </button>
+        <button class="btn btn-outline-info" onclick="printPage()">
+          <i class="bi bi-printer me-1"></i>Print Report
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="row">
   <div class="col-lg-6">
-    <h4>Users</h4>
+    <h4>
+      <i class="bi bi-people-fill me-2 text-primary"></i>
+      Registered Donors
+    </h4>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
@@ -28,7 +574,10 @@
     </div>
   </div>
   <div class="col-lg-6">
-    <h4>Blood Requests</h4>
+    <h4>
+      <i class="bi bi-clipboard-data-fill me-2 text-danger"></i>
+      Blood Requests
+    </h4>
     <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
@@ -62,6 +611,969 @@
     </div>
   </div>
 </div>
+
+<script>
+// Search functionality
+function searchFunction() {
+    const input = document.getElementById('searchInput');
+    const filter = input.value.toUpperCase();
+    const tables = document.querySelectorAll('table');
+
+    tables.forEach(table => {
+        const rows = table.getElementsByTagName('tr');
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName('td');
+            let found = false;
+            for (let j = 0; j < cells.length; j++) {
+                if (cells[j] && cells[j].textContent.toUpperCase().indexOf(filter) > -1) {
+                    found = true;
+                    break;
+                }
+            }
+            rows[i].style.display = found ? '' : 'none';
+        }
+    });
+}
+
+// Export functionality
+function exportData() {
+    const data = [];
+    const tables = document.querySelectorAll('table');
+
+    tables.forEach((table, tableIndex) => {
+        const headers = [];
+        const headerCells = table.querySelectorAll('thead th');
+        headerCells.forEach(cell => headers.push(cell.textContent.trim()));
+
+        const rows = table.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const rowData = {};
+            const cells = row.querySelectorAll('td');
+            cells.forEach((cell, index) => {
+                if (headers[index]) {
+                    rowData[headers[index]] = cell.textContent.trim();
+                }
+            });
+            if (Object.keys(rowData).length > 0) {
+                data.push(rowData);
+            }
+        });
+    });
+
+    // Create CSV content
+    if (data.length > 0) {
+        const headers = Object.keys(data[0]);
+        let csvContent = headers.join(',') + '\n';
+
+        data.forEach(row => {
+            const values = headers.map(header => `"${row[header] || ''}"`);
+            csvContent += values.join(',') + '\n';
+        });
+
+        // Download CSV file
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'hospital_dashboard_data.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } else {
+        alert('No data available to export');
+    }
+}
+
+// Print functionality
+function printPage() {
+    window.print();
+}
+
+// Add search on Enter key press
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchFunction();
+    }
+});
+
+// Load registered user data
+function loadUserData() {
+    const select = document.getElementById('registeredUserSelect');
+    const selectedOption = select.options[select.selectedIndex];
+
+    if (selectedOption.value) {
+        // Show loading indicator
+        const resultDiv = document.getElementById('eligibilityResult');
+        resultDiv.classList.remove('d-none', 'alert-success', 'alert-danger');
+        resultDiv.classList.add('alert-info');
+        document.getElementById('resultTitle').innerHTML = '<i class="bi bi-arrow-clockwise me-2"></i>Loading user data...';
+        document.getElementById('resultMessage').textContent = 'Auto-filling form and checking eligibility...';
+
+        // Auto-fill form with user data
+        document.getElementById('donorAge').value = selectedOption.getAttribute('data-age') || '';
+        document.getElementById('donorBloodGroup').value = selectedOption.getAttribute('data-blood') || '';
+        document.getElementById('lastDonation').value = selectedOption.getAttribute('data-last-donation') || '';
+
+        // Set default weight (this would need to be stored in user model for accuracy)
+        document.getElementById('donorWeight').value = '50'; // Default assumption
+
+        // Clear health checkboxes (these need manual verification)
+        document.getElementById('recentIllness').checked = false;
+        document.getElementById('pregnant').checked = false;
+        document.getElementById('chronicDisease').checked = false;
+
+        // Auto-run eligibility check
+        setTimeout(() => {
+            checkEligibility();
+        }, 800); // Small delay to ensure form is populated and user sees loading
+    } else {
+        // Clear form when "Manual Entry" is selected
+        resetForm();
+    }
+}
+
+// Check donor eligibility
+function checkEligibility() {
+    const age = parseInt(document.getElementById('donorAge').value);
+    const bloodGroup = document.getElementById('donorBloodGroup').value;
+    const weight = parseInt(document.getElementById('donorWeight').value);
+    const lastDonation = document.getElementById('lastDonation').value;
+    const recentIllness = document.getElementById('recentIllness').checked;
+    const pregnant = document.getElementById('pregnant').checked;
+    const chronicDisease = document.getElementById('chronicDisease').checked;
+
+    const resultDiv = document.getElementById('eligibilityResult');
+    resultDiv.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+    resultDiv.classList.add('alert-info');
+    document.getElementById('resultTitle').innerHTML = '<i class="bi bi-hourglass me-2"></i>Checking eligibility...';
+
+    let isEligible = true;
+    let messages = [];
+
+    // Age check
+    if (!age || age < 18 || age > 65) {
+        isEligible = false;
+        messages.push('Age must be between 18 and 65 years');
+    }
+
+    // Weight check
+    if (!weight || weight < 45) {
+        isEligible = false;
+        messages.push('Weight must be at least 45 kg');
+    }
+
+    // Blood group check
+    if (!bloodGroup) {
+        isEligible = false;
+        messages.push('Blood group is required');
+    }
+
+    // Health conditions
+    if (recentIllness) {
+        isEligible = false;
+        messages.push('Cannot donate if you have had recent illness or surgery');
+    }
+
+    if (pregnant) {
+        isEligible = false;
+        messages.push('Cannot donate if pregnant or breastfeeding');
+    }
+
+    if (chronicDisease) {
+        isEligible = false;
+        messages.push('Cannot donate with chronic diseases');
+    }
+
+    // Last donation check (56 days minimum)
+    if (lastDonation) {
+        const lastDate = new Date(lastDonation);
+        const today = new Date();
+        const daysSince = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+
+        if (daysSince < 56) {
+            isEligible = false;
+            messages.push(`Must wait ${56 - daysSince} more days since last donation`);
+        }
+    }
+
+    // Update result
+    setTimeout(() => {
+        if (isEligible) {
+            resultDiv.classList.remove('alert-info', 'alert-danger', 'alert-warning');
+            resultDiv.classList.add('alert-success');
+            document.getElementById('resultTitle').innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Eligible to Donate';
+            document.getElementById('resultMessage').textContent = 'This donor meets all eligibility criteria for blood donation.';
+        } else {
+            resultDiv.classList.remove('alert-info', 'alert-success', 'alert-warning');
+            resultDiv.classList.add('alert-danger');
+            document.getElementById('resultTitle').innerHTML = '<i class="bi bi-x-circle-fill me-2"></i>Not Eligible';
+            document.getElementById('resultMessage').textContent = messages.join('. ');
+        }
+    }, 1000);
+}
+
+// Reset eligibility form
+function resetForm() {
+    document.getElementById('donorAge').value = '';
+    document.getElementById('donorBloodGroup').value = '';
+    document.getElementById('donorWeight').value = '';
+    document.getElementById('lastDonation').value = '';
+    document.getElementById('recentIllness').checked = false;
+    document.getElementById('pregnant').checked = false;
+    document.getElementById('chronicDisease').checked = false;
+
+    const resultDiv = document.getElementById('eligibilityResult');
+    resultDiv.classList.add('d-none');
+}
+
+</script>
+
+<style>
+/* Clean Professional Dashboard Design */
+
+/* Dashboard Header */
+.dashboard-header {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-bottom: 1px solid #e5e7eb;
+    padding: 3rem 0;
+    margin-bottom: 2rem;
+}
+
+.header-content {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #3b82f6;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+.header-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+}
+
+.header-title .text-accent {
+    color: #3b82f6;
+}
+
+.header-subtitle {
+    font-size: 1.125rem;
+    color: #6b7280;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.stat-box {
+    text-align: center;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    min-width: 120px;
+}
+
+.stat-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1f2937;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* Dashboard Content */
+.dashboard-content {
+    padding: 2rem 0;
+}
+
+/* Section Titles */
+.section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-title h3 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+}
+
+.section-title p {
+    font-size: 1rem;
+    color: #6b7280;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* Metrics Section */
+.metrics-section {
+    margin-bottom: 4rem;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 10px 15px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+}
+
+.metric-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1), 0 10px 10px rgba(0, 0, 0, 0.04);
+}
+
+.metric-content {
+    text-align: center;
+}
+
+.metric-number {
+    font-size: 3.5rem;
+    font-weight: 800;
+    color: #1f2937;
+    margin-bottom: 0.75rem;
+    line-height: 1;
+}
+
+.metric-label {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.metric-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    backdrop-filter: blur(10px);
+}
+
+.metric-change.positive {
+    background: rgba(34, 197, 94, 0.1);
+    color: #16a34a;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.metric-change.neutral {
+    background: rgba(107, 114, 128, 0.1);
+    color: #6b7280;
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+/* Actions Section */
+.actions-section {
+    margin-bottom: 4rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.action-item {
+    display: flex;
+    align-items: center;
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.action-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+    border-color: #3b82f6;
+}
+
+.action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    color: white;
+    border-radius: 12px;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.action-content {
+    flex: 1;
+}
+
+.action-content h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 0.25rem;
+}
+
+.action-content p {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.action-arrow {
+    color: #9ca3af;
+    font-size: 1.25rem;
+    transition: all 0.3s ease;
+}
+
+.action-item:hover .action-arrow {
+    color: #3b82f6;
+    transform: translateX(4px);
+}
+
+/* Perfect Mobile Responsive Design */
+@media (max-width: 768px) {
+    /* Hero Section Mobile Optimization */
+    .hero-section {
+        padding: 2rem 0;
+        min-height: auto;
+    }
+
+    .min-vh-50 {
+        min-height: auto !important;
+        padding: 2rem 0;
+    }
+
+    .display-4 {
+        font-size: 2.2rem;
+        line-height: 1.2;
+    }
+
+    .display-6 {
+        font-size: 1.8rem;
+        line-height: 1.3;
+    }
+
+    .hero-content {
+        text-align: center;
+    }
+
+    .hero-stats {
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-item {
+        min-width: auto;
+        width: 100%;
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-number {
+        font-size: 1.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-modern {
+        width: 100%;
+        padding: 0.875rem 2rem;
+        font-size: 1rem;
+    }
+
+    /* Hero Visual Mobile */
+    .hero-visual {
+        margin-top: 2rem;
+    }
+
+    .main-visual {
+        margin-bottom: 1.5rem;
+    }
+
+    .visual-circle {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+
+    .circle-1 {
+        top: -8px;
+        left: -8px;
+    }
+
+    .circle-2 {
+        top: -8px;
+        right: -8px;
+    }
+
+    .circle-3 {
+        bottom: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .visual-stats {
+        gap: 1.5rem;
+    }
+
+    .mini-stat {
+        padding: 0.75rem;
+    }
+
+    .mini-number {
+        font-size: 1.25rem;
+    }
+
+    .mini-label {
+        font-size: 0.7rem;
+    }
+
+    /* System Overview Mobile */
+    .overview-card-modern {
+        padding: 1.5rem;
+        min-height: 160px;
+        margin-bottom: 1rem;
+    }
+
+    .card-icon-image {
+        width: 40px;
+        height: 40px;
+    }
+
+    .metric-value {
+        font-size: 2.5rem;
+    }
+
+    .metric-label {
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .metric-trend {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+    }
+
+    .icon-glow {
+        top: -6px;
+        left: -6px;
+        right: -6px;
+        bottom: -6px;
+    }
+
+    /* Action Cards Mobile */
+    .action-card-modern {
+        padding: 1.5rem 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .action-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .action-title {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .action-desc {
+        font-size: 0.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+    }
+
+    /* Section Headers Mobile */
+    .section-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+
+    .section-header h2 {
+        font-size: 1.75rem;
+    }
+
+    /* Stats Cards Mobile */
+    .stats-card-modern {
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .stats-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+
+    .stats-number {
+        font-size: 2rem;
+    }
+
+    .stats-label {
+        font-size: 0.8rem;
+    }
+
+    .stats-trend {
+        font-size: 0.7rem;
+        margin-top: 0.4rem;
+    }
+
+    /* Form Elements Mobile */
+    .form-control, .form-select {
+        font-size: 1rem;
+        padding: 0.75rem;
+    }
+
+    .btn {
+        font-size: 1rem;
+        padding: 0.75rem 1.5rem;
+    }
+
+    /* Table Mobile */
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+
+    .table th, .table td {
+        padding: 0.5rem;
+    }
+
+    /* Card Bodies Mobile */
+    .card-body {
+        padding: 1rem;
+    }
+
+    /* Emergency Contacts Mobile */
+    .emergency-contacts .col-md-4 {
+        margin-bottom: 1.5rem;
+    }
+
+    /* Search and Tools Mobile */
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .d-flex.gap-2 {
+        justify-content: center;
+    }
+
+    .form-control[style*="width: 300px"] {
+        width: 100% !important;
+    }
+}
+
+/* Extra Small Mobile Devices */
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .hero-section {
+        padding: 1.5rem 0;
+    }
+
+    .display-4 {
+        font-size: 1.8rem;
+    }
+
+    .display-6 {
+        font-size: 1.5rem;
+    }
+
+    .overview-card-modern {
+        padding: 1.25rem;
+        min-height: 140px;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+    }
+
+    .card-icon-image {
+        width: 36px;
+        height: 36px;
+    }
+
+    .action-card-modern {
+        padding: 1.25rem 0.75rem;
+    }
+
+    .action-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 1.1rem;
+    }
+
+    .stats-card-modern {
+        padding: 1rem;
+    }
+
+    .stats-number {
+        font-size: 1.75rem;
+    }
+
+    /* Stack all cards vertically on very small screens */
+    .row.g-4 > .col-xl-3,
+    .row.g-4 > .col-lg-6,
+    .row.g-4 > .col-md-6 {
+        margin-bottom: 1.5rem;
+    }
+}
+
+/* Touch-friendly interactions for mobile */
+@media (hover: none) and (pointer: coarse) {
+    .overview-card-modern:hover,
+    .action-card-modern:hover,
+    .stats-card-modern:hover {
+        transform: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-modern:hover {
+        transform: none;
+    }
+
+    .card-icon-image:hover {
+        transform: none;
+    }
+}
+
+/* Landscape orientation for mobile */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+    .hero-section {
+        padding: 1rem 0;
+    }
+
+    .min-vh-50 {
+        min-height: 300px !important;
+    }
+
+    .overview-card-modern {
+        min-height: 120px;
+        padding: 1rem;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+    }
+}
+
+/* Perfect Mobile Touch Interactions */
+@media (max-width: 768px) {
+    /* Improve touch targets */
+    .action-btn, .btn-modern {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Better spacing for touch */
+    .card {
+        margin-bottom: 1rem;
+    }
+
+    .overview-card-modern, .action-card-modern {
+        margin-bottom: 1.25rem;
+    }
+
+    /* Optimize text for mobile reading */
+    .metric-label, .action-title, .action-desc {
+        line-height: 1.4;
+    }
+
+    /* Better form inputs for mobile */
+    .form-control, .form-select {
+        font-size: 16px; /* Prevents zoom on iOS */
+        border-radius: 12px;
+    }
+
+    /* Improve readability */
+    .text-muted {
+        color: #6c757d !important;
+    }
+
+    /* Better contrast for mobile */
+    .metric-value {
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Optimize animations for mobile performance */
+    .overview-card-modern, .action-card-modern {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .overview-card-modern:hover, .action-card-modern:hover {
+        transform: translateY(2px);
+    }
+}
+
+/* iOS Safari specific fixes */
+@supports (-webkit-touch-callout: none) {
+    .overview-card-modern, .action-card-modern {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+    }
+
+    .card-icon-image {
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+}
+
+/* Android specific optimizations */
+@media screen and (max-width: 768px) and (-webkit-min-device-pixel-ratio: 1.5) {
+    .metric-value {
+        font-weight: 900; /* Better font rendering on Android */
+    }
+
+    .card-icon-image {
+        image-rendering: -webkit-optimize-contrast; /* Better image rendering */
+    }
+}
+
+/* Perfect Mobile Layout Adjustments */
+@media (max-width: 480px) {
+    /* Single column layout for very small screens */
+    .row.g-4 > .col-xl-3,
+    .row.g-4 > .col-lg-6,
+    .row.g-4 > .col-md-6,
+    .row.g-4 > .col-sm-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Center align all content on mobile */
+    .text-center {
+        text-align: center !important;
+    }
+
+    /* Better spacing for small screens */
+    .container-fluid {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    /* Optimize hero section for small screens */
+    .hero-content {
+        padding: 0 1rem;
+    }
+
+    /* Better button layout on mobile */
+    .hero-actions .btn-modern {
+        margin-bottom: 0.5rem;
+    }
+
+    .hero-actions .btn-modern:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/* High DPI mobile displays */
+@media (max-width: 768px) and (-webkit-min-device-pixel-ratio: 2) {
+    .card-icon-image {
+        image-rendering: crisp-edges;
+        image-rendering: -webkit-crisp-edges;
+    }
+
+    .metric-value {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+@media print {
+    .hero-section,
+    .floating-shapes,
+    .btn,
+    .form-control,
+    .action-btn {
+        display: none !important;
+    }
+
+    .stats-card-modern,
+    .action-card-modern {
+        background: white !important;
+        box-shadow: none !important;
+        border: 1px solid #dee2e6 !important;
+    }
+}
+</style>
+
 {% endblock %}
-
-

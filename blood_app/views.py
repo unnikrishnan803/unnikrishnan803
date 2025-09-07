@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 from django.core.mail import send_mail
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Sum
 from .models import User, BloodRequest, BloodDonation, BloodInventory, EmergencyContact
 from .forms import UserForm, BloodRequestForm, BloodDonationForm, BloodInventoryForm, EmergencyContactForm, BloodSearchForm
 
@@ -361,11 +361,13 @@ def user_profile(request, user_id):
     user = get_object_or_404(User, id=user_id)
     donations = user.blooddonation_set.all().order_by('-donation_date')
     emergency_contacts = user.emergency_contacts.all()
-    
+    dominant_colors = user.get_dominant_colors() if user.photo else []
+
     return render(request, 'blood_app/user_profile.html', {
         'user': user,
         'donations': donations,
-        'emergency_contacts': emergency_contacts
+        'emergency_contacts': emergency_contacts,
+        'dominant_colors': dominant_colors
     })
 
 
@@ -377,19 +379,23 @@ def statistics(request):
     
     # Donation statistics
     donation_stats = BloodDonation.objects.values('blood_group').annotate(
-        total_units=Count('units_donated'),
+        total_units=Sum('units_donated'),
         total_donations=Count('id')
     ).order_by('blood_group')
-    
-    # Monthly donation trends (improved for SQLite)
+
+    # Monthly donation trends (improved for SQLite) - filter by current year
     monthly_donations = []
-    month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+    month_names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    
+
+    current_year = timezone.now().year
     for month in range(1, 13):
-        count = BloodDonation.objects.filter(donation_date__month=month).count()
+        count = BloodDonation.objects.filter(
+            donation_date__month=month,
+            donation_date__year=current_year
+        ).count()
         monthly_donations.append({
-            'month': month, 
+            'month': month,
             'month_name': month_names[month-1],
             'count': count
         })
@@ -450,9 +456,17 @@ def donation_history_certificate(request, user_id):
     if not donations.exists():
         messages.error(request, 'No donation history found.')
         return redirect('user_profile', user_id=user.id)
+
+    # Calculate total units donated
+    total_units = sum(donation.units_donated for donation in donations)
+    # Estimate lives saved (1 unit can save approximately 3 lives)
+    estimated_lives_saved = total_units * 3
+
     return render(request, 'blood_app/donation_history_certificate.html', {
         'user': user,
-        'donations': donations
+        'donations': donations,
+        'total_units': total_units,
+        'estimated_lives_saved': estimated_lives_saved
     })
 
 
@@ -465,3 +479,158 @@ def get_taluks(request):
         taluks = User.get_taluks_by_district(district)
         return JsonResponse({'taluks': taluks})
     return JsonResponse({'taluks': []})
+
+
+# Hospital-specific views
+@login_required
+def hospital_record_donation(request):
+    """Dedicated hospital page for recording donations"""
+    if request.method == 'POST':
+        form = BloodDonationForm(request.POST)
+        if form.is_valid():
+            donation = form.save()
+
+            # Update blood inventory
+            try:
+                inventory = BloodInventory.objects.get(blood_group=donation.blood_group)
+                inventory.available_units += donation.units_donated
+                inventory.save()
+            except BloodInventory.DoesNotExist:
+                BloodInventory.objects.create(
+                    blood_group=donation.blood_group,
+                    available_units=donation.units_donated
+                )
+
+            messages.success(request, f'Blood donation recorded successfully for {donation.donor.name}!')
+            return redirect('hospital_donations')
+    else:
+        # Pre-fill donor if specified in URL
+        initial = {}
+        donor_id = request.GET.get('donor')
+        if donor_id:
+            try:
+                donor = User.objects.get(id=donor_id)
+                initial['donor'] = donor
+                initial['blood_group'] = donor.blood_group
+            except User.DoesNotExist:
+                pass
+        form = BloodDonationForm(initial=initial)
+
+    # Get recent donors for quick selection
+    recent_donors = User.objects.filter(willing_to_donate=True).order_by('-id')[:10]
+
+    return render(request, 'blood_app/hospital_record_donation.html', {
+        'form': form,
+        'recent_donors': recent_donors
+    })
+
+
+@login_required
+def hospital_inventory(request):
+    """Dedicated hospital page for managing blood inventory"""
+    if request.method == 'POST':
+        form = BloodInventoryForm(request.POST)
+        if form.is_valid():
+            inventory, created = BloodInventory.objects.get_or_create(
+                blood_group=form.cleaned_data['blood_group'],
+                defaults={
+                    'available_units': form.cleaned_data['available_units'],
+                    'critical_level': form.cleaned_data['critical_level']
+                }
+            )
+            if not created:
+                inventory.available_units = form.cleaned_data['available_units']
+                inventory.critical_level = form.cleaned_data['critical_level']
+                inventory.save()
+            messages.success(request, f'Blood inventory updated for {inventory.blood_group}')
+            return redirect('hospital_inventory')
+    else:
+        form = BloodInventoryForm()
+
+    inventory_list = BloodInventory.objects.all().order_by('blood_group')
+    critical_inventory = [inv for inv in inventory_list if inv.is_critical()]
+
+    # Calculate totals for template
+    total_units = sum(inv.available_units for inv in inventory_list)
+    total_critical_threshold = sum(inv.critical_level for inv in inventory_list)
+
+    return render(request, 'blood_app/hospital_inventory.html', {
+        'form': form,
+        'inventory_list': inventory_list,
+        'critical_inventory': critical_inventory,
+        'total_units': total_units,
+        'total_critical_threshold': total_critical_threshold
+    })
+
+
+@login_required
+def hospital_donations(request):
+    """Dedicated hospital page for viewing all donations"""
+    donations = BloodDonation.objects.select_related('donor').order_by('-donation_date')
+
+    # Filter options
+    blood_group = request.GET.get('blood_group')
+    date_from = request.GET.get('date_from')
+    date_to = request.GET.get('date_to')
+
+    if blood_group:
+        donations = donations.filter(blood_group=blood_group)
+    if date_from:
+        donations = donations.filter(donation_date__gte=date_from)
+    if date_to:
+        donations = donations.filter(donation_date__lte=date_to)
+
+    # Pagination
+    from django.core.paginator import Paginator
+    paginator = Paginator(donations, 20)  # Show 20 donations per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'blood_app/hospital_donations.html', {
+        'page_obj': page_obj,
+        'blood_groups': User.BLOOD_GROUP_CHOICES,
+        'filters': {
+            'blood_group': blood_group,
+            'date_from': date_from,
+            'date_to': date_to
+        }
+    })
+
+
+@login_required
+def hospital_find_donors(request):
+    """Dedicated hospital page for finding and managing donors"""
+    form = BloodSearchForm(request.GET)
+    donors = User.objects.filter(willing_to_donate=True).order_by('name')  # Add ordering for consistent pagination
+
+    if form.is_valid():
+        blood_group = form.cleaned_data.get('blood_group')
+        district = form.cleaned_data.get('district')
+        taluk = form.cleaned_data.get('taluk')
+        min_age = form.cleaned_data.get('min_age')
+        max_age = form.cleaned_data.get('max_age')
+
+        if blood_group:
+            donors = donors.filter(blood_group=blood_group)
+        if district:
+            donors = donors.filter(district=district)
+        if taluk:
+            donors = donors.filter(taluk=taluk)
+        if min_age:
+            donors = donors.filter(age__gte=min_age)
+        if max_age:
+            donors = donors.filter(age__lte=max_age)
+
+    # Pagination
+    from django.core.paginator import Paginator
+    paginator = Paginator(donors, 15)  # Show 15 donors per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'blood_app/hospital_find_donors.html', {
+        'page_obj': page_obj,
+        'form': form,
+        'blood_groups': User.BLOOD_GROUP_CHOICES,
+        'districts': User.DISTRICT_CHOICES,
+        'searched_at': timezone.now(),
+    })

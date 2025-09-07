@@ -63,7 +63,7 @@
         <td>
           <div class="btn-group" role="group">
             <a href="{% url 'request_blood' donor.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-send me-1"></i>Request</a>
-            <a href="{% url 'record_donation' %}?donor={{ donor.id }}" class="btn btn-sm btn-outline-success"><i class="bi bi-droplet me-1"></i>Record Donation</a>
+            <a href="{% url 'record_donation' %}?donor={{ donor.id }}" class="btn btn-sm btn-outline-success"><i class="bi bi-droplet text-danger me-1"></i>Record Donation</a>
           </div>
         </td>
       </tr>

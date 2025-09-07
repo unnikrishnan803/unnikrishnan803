@@ -1,0 +1,186 @@
+{% extends 'blood_app/base.html' %}
+{% load static %}
+{% block title %}Blood Inventory - Hospital{% endblock %}
+{% block content %}
+
+<div class="container-fluid px-4 py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h2 mb-1">
+            <i class="bi bi-boxes text-primary me-2"></i>
+            Blood Inventory Management
+          </h1>
+          <p class="text-muted mb-0">Monitor and update blood stock levels</p>
+        </div>
+        <a href="{% url 'hospital_dashboard' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Update Form -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="bi bi-pencil-square me-2"></i>
+            Update Inventory
+          </h5>
+        </div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label fw-bold">Blood Group</label>
+              <select name="blood_group" class="form-select" required>
+                {% for bg, label in form.fields.blood_group.choices %}
+                <option value="{{ bg }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Available Units</label>
+              <input type="number" name="available_units" class="form-control" min="0" placeholder="0" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Critical Level</label>
+              <input type="number" name="critical_level" class="form-control" min="1" value="10" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">
+              <i class="bi bi-check-circle me-2"></i>Update Inventory
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Critical Alerts -->
+      {% if critical_inventory %}
+      <div class="card border-danger shadow-sm">
+        <div class="card-header bg-danger text-white">
+          <h6 class="mb-0">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Critical Alerts
+          </h6>
+        </div>
+        <div class="card-body">
+          {% for inv in critical_inventory %}
+          <div class="alert alert-danger py-2 mb-2">
+            <strong>{{ inv.blood_group }}</strong><br>
+            <small>Only {{ inv.available_units }} units remaining</small>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-table me-2"></i>
+            Current Inventory Status
+          </h5>
+          <span class="badge bg-light text-dark">{{ inventory_list|length }} Blood Types</span>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th>Blood Group</th>
+                  <th>Available Units</th>
+                  <th>Critical Level</th>
+                  <th>Status</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for inv in inventory_list %}
+                <tr class="{% if inv.is_critical %}table-danger{% endif %}">
+                  <td>
+                    <span class="badge bg-danger fs-6">{{ inv.blood_group }}</span>
+                  </td>
+                  <td>
+                    <span class="fw-bold {% if inv.available_units == 0 %}text-danger{% elif inv.is_critical %}text-warning{% else %}text-success{% endif %}">
+                      {{ inv.available_units }}
+                    </span>
+                  </td>
+                  <td>{{ inv.critical_level }}</td>
+                  <td>
+                    {% if inv.available_units == 0 %}
+                      <span class="badge bg-danger">Out of Stock</span>
+                    {% elif inv.is_critical %}
+                      <span class="badge bg-warning">Critical</span>
+                    {% else %}
+                      <span class="badge bg-success">Available</span>
+                    {% endif %}
+                  </td>
+                  <td class="small text-muted">
+                    {{ inv.last_updated|date:"M d, Y H:i" }}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="text-center py-4">
+                    <i class="bi bi-info-circle text-muted fs-1 mb-2"></i>
+                    <p class="text-muted mb-0">No inventory data available</p>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="mb-3">
+            <i class="bi bi-bar-chart me-2 text-primary"></i>
+            Inventory Summary
+          </h5>
+          <div class="row text-center">
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-success mb-1">{{ inventory_list|length }}</h4>
+                <p class="text-muted mb-0">Total Blood Types</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-primary mb-1">{{ total_units }}</h4>
+                <p class="text-muted mb-0">Total Units Available</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-warning mb-1">{{ critical_inventory|length }}</h4>
+                <p class="text-muted mb-0">Critical Levels</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-info mb-1">{{ total_critical_threshold }}</h4>
+                <p class="text-muted mb-0">Total Critical Threshold</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

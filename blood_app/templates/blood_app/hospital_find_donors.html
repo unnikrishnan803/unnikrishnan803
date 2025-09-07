@@ -1,0 +1,258 @@
+{% extends 'blood_app/base.html' %}
+{% load static %}
+{% block title %}Find Donors - Hospital{% endblock %}
+{% block content %}
+
+<div class="container-fluid px-4 py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h2 mb-1">
+            <i class="bi bi-search text-warning me-2"></i>
+            Find Blood Donors
+          </h1>
+          <p class="text-muted mb-0">Search and locate compatible blood donors in your area</p>
+        </div>
+        <div>
+          <a href="{% url 'hospital_record_donation' %}" class="btn btn-success me-2">
+            <i class="bi bi-plus-circle me-1"></i>Record Donation
+          </a>
+          <a href="{% url 'hospital_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Form -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0">
+            <i class="bi bi-funnel-fill me-2"></i>
+            Search Filters
+          </h5>
+        </div>
+        <div class="card-body">
+          <form method="get" class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label fw-bold">Blood Group</label>
+              <select name="blood_group" class="form-select form-select-lg">
+                <option value="">All Blood Groups</option>
+                {% for bg, label in blood_groups %}
+                <option value="{{ bg }}" {% if form.blood_group.value == bg %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-bold">District</label>
+              <select name="district" class="form-select form-select-lg">
+                <option value="">All Districts</option>
+                {% for district, label in districts %}
+                <option value="{{ district }}" {% if form.district.value == district %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-bold">Min Age</label>
+              <input type="number" name="min_age" class="form-control form-control-lg" min="18" max="65" value="{{ form.min_age.value }}" placeholder="18">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-bold">Max Age</label>
+              <input type="number" name="max_age" class="form-control form-control-lg" min="18" max="65" value="{{ form.max_age.value }}" placeholder="65">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-bold">&nbsp;</label>
+              <div class="d-grid">
+                <button type="submit" class="btn btn-warning btn-lg">
+                  <i class="bi bi-search me-2"></i>Search
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Results -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bi bi-people-fill me-2"></i>
+            Available Donors
+          </h5>
+          <div>
+            <span class="badge bg-light text-dark me-2">{{ page_obj.paginator.count }} Donors Found</span>
+            <small class="text-light">Searched at {{ searched_at|date:"H:i" }}</small>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if page_obj %}
+          <div class="row">
+            {% for donor in page_obj %}
+            <div class="col-lg-6 col-xl-4 mb-4">
+              <div class="card h-100 border-primary">
+                <div class="card-header bg-primary text-white">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">{{ donor.name }}</h6>
+                    <span class="badge bg-danger">{{ donor.blood_group }}</span>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <small class="text-muted d-block">User ID</small>
+                      <span class="fw-semibold">{{ donor.user_id }}</span>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Age</small>
+                      <span class="fw-semibold">{{ donor.age }} years</span>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">District</small>
+                      <span class="fw-semibold">{{ donor.district }}</span>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">City</small>
+                      <span class="fw-semibold">{{ donor.city }}</span>
+                    </div>
+                    <div class="col-12">
+                      <small class="text-muted d-block">Contact</small>
+                      <span class="fw-semibold">{{ donor.phone }}</span>
+                    </div>
+                    {% if donor.email %}
+                    <div class="col-12">
+                      <small class="text-muted d-block">Email</small>
+                      <span class="fw-semibold">{{ donor.email }}</span>
+                    </div>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="card-footer bg-light">
+                  <div class="d-flex gap-2">
+                    <a href="tel:{{ donor.phone }}" class="btn btn-success btn-sm flex-fill">
+                      <i class="bi bi-telephone me-1"></i>Call
+                    </a>
+                    <a href="{% url 'hospital_record_donation' %}?donor={{ donor.id }}" class="btn btn-primary btn-sm flex-fill">
+                      <i class="bi bi-plus-circle me-1"></i>Record Donation
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Pagination -->
+          {% if page_obj.has_other_pages %}
+          <div class="d-flex justify-content-center mt-4">
+            <nav>
+              <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?{% for key, value in request.GET.items %} {% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">
+                    <i class="bi bi-chevron-double-left"></i>
+                  </a>
+                </li>
+                <li class="page-item">
+                  <a class="page-link" href="?{% for key, value in request.GET.items %} {% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i>
+                  </a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                  {% if page_obj.number == num %}
+                  <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                  </li>
+                  {% elif num > page_obj.number|add:'-2' and num < page_obj.number|add:'2' %}
+                  <li class="page-item">
+                    <a class="page-link" href="?{% for key, value in request.GET.items %} {% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+                  </li>
+                  {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?{% for key, value in request.GET.items %} {% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+                    <i class="bi bi-chevron-right"></i>
+                  </a>
+                </li>
+                <li class="page-item">
+                  <a class="page-link" href="?{% for key, value in request.GET.items %} {% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">
+                    <i class="bi bi-chevron-double-right"></i>
+                  </a>
+                </li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+          {% endif %}
+
+          {% else %}
+          <div class="text-center py-5">
+            <i class="bi bi-search text-muted fs-1 mb-3"></i>
+            <h5 class="text-muted">No Donors Found</h5>
+            <p class="text-muted mb-3">Try adjusting your search criteria to find more donors.</p>
+            <a href="{% url 'hospital_find_donors' %}" class="btn btn-warning">
+              <i class="bi bi-arrow-clockwise me-2"></i>Clear Filters
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  {% if page_obj %}
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="mb-3">
+            <i class="bi bi-bar-chart-line me-2 text-info"></i>
+            Search Summary
+          </h5>
+          <div class="row text-center">
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-primary mb-1">{{ page_obj.paginator.count }}</h4>
+                <p class="text-muted mb-0">Matching Donors</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-success mb-1">{{ blood_groups|length }}</h4>
+                <p class="text-muted mb-0">Blood Types Available</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-warning mb-1">{{ districts|length }}</h4>
+                <p class="text-muted mb-0">Districts Covered</p>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-light rounded">
+                <h4 class="text-info mb-1">{{ page_obj.paginator.num_pages }}</h4>
+                <p class="text-muted mb-0">Result Pages</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

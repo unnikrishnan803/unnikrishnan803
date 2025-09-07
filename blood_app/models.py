@@ -1,5 +1,8 @@
 from django.db import models
 from django.utils import timezone
+from PIL import Image
+import os
+from collections import Counter
 
 
 class User(models.Model):
@@ -155,7 +158,7 @@ class User(models.Model):
             # Generate user_id based on name and a random number
             import random
             import string
-            name_part = self.name[:3].upper()
+            name_part = self.name[:3].upper() if self.name else 'USR'
             random_part = ''.join(random.choices(string.digits, k=4))
             self.user_id = f"{name_part}{random_part}"
         super().save(*args, **kwargs)
@@ -192,6 +195,39 @@ class User(models.Model):
             'Kasaragod': ['Kasaragod', 'Hosdurg'],
         }
         return district_taluks.get(district, [])
+
+    def get_dominant_colors(self, num_colors=5):
+        """Extract dominant colors from the user's photo"""
+        if not self.photo or not os.path.exists(self.photo.path):
+            return []
+
+        try:
+            # Open and resize image for efficiency
+            img = Image.open(self.photo.path)
+            img = img.resize((150, 150))  # Resize to speed up processing
+            img = img.convert('RGB')
+
+            # Get all pixels
+            pixels = list(img.getdata())
+
+            # Count most common colors
+            color_counts = Counter(pixels)
+            dominant_colors = color_counts.most_common(num_colors)
+
+            # Convert to hex format
+            colors = []
+            for color, count in dominant_colors:
+                hex_color = '#{:02x}{:02x}{:02x}'.format(color[0], color[1], color[2])
+                colors.append({
+                    'hex': hex_color,
+                    'rgb': color,
+                    'percentage': (count / len(pixels)) * 100
+                })
+
+            return colors
+        except Exception as e:
+            print(f"Error extracting colors: {e}")
+            return []
 
 
 class BloodRequest(models.Model):

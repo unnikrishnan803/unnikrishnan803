@@ -30,7 +30,7 @@
           {% if user.email %}
             <p><i class="bi bi-envelope me-2"></i>{{ user.email }}</p>
           {% endif %}
-          <p><i class="bi bi-droplet me-2"></i>Total Donations: {{ user.get_donation_count }}</p>
+          <p><i class="bi bi-droplet text-danger me-2"></i>Total Donations: {{ user.get_donation_count }}</p>
           {% if user.get_last_donation_date %}
             <p><i class="bi bi-calendar me-2"></i>Last Donation: {{ user.get_last_donation_date|date:"M d, Y" }}</p>
           {% endif %}

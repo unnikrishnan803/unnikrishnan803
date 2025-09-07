@@ -16,8 +16,13 @@ class UserForm(forms.ModelForm):
     
     class Meta:
         model = User
-        fields = ['name', 'dob', 'age', 'gender', 'email', 'phone', 'city', 'district', 'taluk', 'blood_group', 'photo', 'willing_to_donate']
+        fields = ['user_id', 'name', 'dob', 'age', 'gender', 'email', 'phone', 'city', 'district', 'taluk', 'blood_group', 'photo', 'willing_to_donate']
         widgets = {
+            'user_id': forms.TextInput(attrs={
+                'class': 'form-control form-control-lg',
+                'placeholder': 'Enter your unique user ID',
+                'autocomplete': 'username'
+            }),
             'name': forms.TextInput(attrs={
                 'class': 'form-control form-control-lg',
                 'placeholder': 'Enter your full name',
@@ -121,6 +126,7 @@ class BloodDonationForm(forms.ModelForm):
                 'placeholder': 'Additional notes about the donation...'
             }),
         }
+
 
 
 class BloodInventoryForm(forms.ModelForm):
